@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CallShield AI — Enterprise Voice Fraud Defense</title>
+<meta name="description" content="Real-time deepfake voice and vishing defense. Scan a voice note before you trust it.">
+<link rel="stylesheet" href="static/style.css?v=21">
+</head><body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">CS</span><span class="brand-word">CALLSHIELD <b>AI</b><small>ENTERPRISE VOICE DEFENSE</small></span></div>
+  <div class="top-actions">
+    <span id="planBadge" class="plan-badge">FREE</span>
+    <button id="loginBtn" class="btn ghost">LOG IN</button>
+  </div>
+</header>
+
+<section class="hero vs-hero" aria-label="Voice Sphere — CallShield AI live defense, six live modules, no agents">
+  <div class="vs-head">
+    <h2 class="vs-title"><span>1.</span> VOICE SPHERE</h2>
+    <div class="vs-sub"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span>CALLSHIELD <b>AI</b></span><i></i></div>
+  </div>
+  <div class="vs-stage">
+    <canvas id="vaultCanvas" aria-hidden="true"></canvas>
+    <div class="vs-chip vs-chip-voice" id="hudVoice"><span class="vs-check">✓</span><span>VOICE<br>AUTHENTICATED</span></div>
+    <div class="vs-chip vs-chip-risk" id="hudBlocked"><span class="vs-risk-ring"><i></i></span><span>RISK<br><b id="hudRisk">12/100</b></span></div>
+    <div class="vs-chip vs-chip-live" id="hudDeepfake"><span class="vs-live-wave">▂▅▇▅▂</span><span id="liveChipText">LIVE CALL</span></div>
+    <div class="vs-clock"><b id="clock">--:--:--</b><span id="latency">live</span></div>
+  </div>
+  <div class="vs-modules"><button type="button" class="vs-module" data-screen="monitoring" aria-label="CALL MONITORING module — tap to highlight">
+<span class="vs-mod-head"><svg viewBox="0 0 24 24"><path d="M2 12h3l2-6 3 12 3-9 2 3h7"/></svg><b>CALL MONITORING</b><i class="vs-dot"></i></span>
+<canvas class="vs-mod-canvas" id="lcd-monitoring" width="340" height="230"></canvas>
+<span class="vs-mod-foot"><b id="ds-monitoring">00:02:47</b><small id="dss-monitoring">+44 ••• ••• 0187</small></span></button><button type="button" class="vs-module" data-screen="voice" aria-label="VOICE ANALYSIS module — tap to highlight">
+<span class="vs-mod-head"><svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-9M19 20V7"/></svg><b>VOICE ANALYSIS</b><i class="vs-dot"></i></span>
+<canvas class="vs-mod-canvas" id="lcd-voice" width="340" height="230"></canvas>
+<span class="vs-mod-foot"><b id="ds-voice">PITCH / TONE / TIMBRE</b><small id="dss-voice">50Hz — 8kHz</small></span></button><button type="button" class="vs-module" data-screen="deepfake" aria-label="DEEPFAKE DETECTION module — tap to highlight">
+<span class="vs-mod-head"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><b>DEEPFAKE DETECTION</b><i class="vs-dot"></i></span>
+<canvas class="vs-mod-canvas" id="lcd-deepfake" width="340" height="230"></canvas>
+<span class="vs-mod-foot"><b id="ds-deepfake">AUTHENTICITY 99.2%</b><small id="dss-deepfake">SYNTHETIC 0.8%</small></span></button><button type="button" class="vs-module" data-screen="risk" aria-label="RISK SCORING module — tap to highlight">
+<span class="vs-mod-head"><svg viewBox="0 0 24 24"><path d="M4 19a9 9 0 1 1 16 0"/><path d="M12 15l4-5"/></svg><b>RISK SCORING</b><i class="vs-dot"></i></span>
+<canvas class="vs-mod-canvas" id="lcd-risk" width="340" height="230"></canvas>
+<span class="vs-mod-foot"><b id="ds-risk">12 /100</b><small id="dss-risk">LOW RISK</small></span></button><button type="button" class="vs-module" data-screen="alert" aria-label="ALERT RESPONSE module — tap to highlight">
+<span class="vs-mod-head"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l2 3H4z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><b>ALERT RESPONSE</b><i class="vs-dot"></i></span>
+<canvas class="vs-mod-canvas" id="lcd-alert" width="340" height="230"></canvas>
+<span class="vs-mod-foot"><b id="ds-alert">NO ACTIVE THREATS</b><small id="dss-alert">AUTO-RESPONSE READY</small></span></button><button type="button" class="vs-module" data-screen="report" aria-label="REPORT module — tap to highlight">
+<span class="vs-mod-head"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 17v-4M13 17V9M16 17v-6"/></svg><b>REPORT</b><i class="vs-dot"></i></span>
+<canvas class="vs-mod-canvas" id="lcd-report" width="340" height="230"></canvas>
+<span class="vs-mod-foot"><b id="ds-report">CALL SUMMARY</b><small id="dss-report">PDF • SECURE</small></span></button></div>
+</section>
+<div class="call-status" id="callStatus">● LIVE DEFENSE READY · Voice Sphere live · tap a demo to simulate a call</div>
+<div class="hero-title"><div class="eyebrow">REAL-TIME DEEPFAKE &amp; VISHING DEFENSE</div><h1>Is this voice <em>real?</em></h1><p>Scan the call before you trust it. Six live modules check voice, script and caller ID before you trust the call.</p>
+<div class="trust-strip"><span><b>6</b> live modules</span><span><b>0</b> audio retained</span><span><b>1</b> clear verdict</span></div></div>
+
+<main>
+<section class="panel scanner" id="scanner">
+  <div class="eyebrow">STEP 01 · SCAN</div><h2>Voice Note Scanner</h2>
+  <p class="muted">Upload a WhatsApp / call recording, record a sample, or try a demo. Audio is analysed in your browser — nothing is uploaded or stored.</p>
+  <div class="row wrap">
+    <label class="btn primary file-btn">UPLOAD AUDIO<input id="audioFile" type="file" accept="audio/*,.ogg,.opus,.m4a" hidden></label>
+    <button id="recordBtn" class="btn">● RECORD</button>
+    <button id="demoScam" class="btn danger">SCAM DEMO</button>
+    <button id="demoNormal" class="btn">NORMAL DEMO</button>
+  </div>
+  <p id="audioName" class="muted small">No audio selected yet.</p>
+  <label class="field">Caller number <span class="tag" data-feature="caller_reputation">BASIC+</span>
+    <input id="callerNumber" inputmode="tel" placeholder="+92 3xx xxxxxxx or Unknown"></label>
+  <label class="field">What did the caller say? (transcript) <span class="tag" data-feature="semantic_engine">STANDARD+</span>
+    <textarea id="transcript" rows="3" placeholder="e.g. I am calling from bank security, your account will be blocked, share the OTP immediately…"></textarea></label>
+  <button id="scanBtn" class="btn primary big">SCAN NOW</button>
+  <p class="honest">Honest limit: heuristic voice indicators + scam-script detection, not a certified deepfake verdict. Always verify on an official number.</p>
+</section>
+
+<section class="agents" aria-label="Module work">
+  <div class="eyebrow center-eyebrow">STEP 02 · WHO DOES WHAT</div><h2 class="section-title">The Work — six modules, six jobs</h2>
+  <div class="agent-grid" id="agentGrid"></div>
+</section>
+
+<section class="panel result" id="resultPanel" hidden>
+  <div class="eyebrow">STEP 03 · VERDICT</div><h2>Verdict</h2>
+  <div class="verdict-row">
+    <div class="score-ring"><span id="riskScore">0</span><small>/100 RISK</small></div>
+    <div><div id="verdict" class="verdict">—</div><div id="action" class="action">—</div>
+    <p id="verdictText" class="muted"></p></div>
+  </div>
+  <h3>Why — module findings</h3><ul id="findings"></ul>
+  <h3>Safe next steps</h3><ol id="safeSteps"></ol>
+  <div class="row wrap">
+    <button id="reportBtn" class="btn">DOWNLOAD REPORT (.txt)</button>
+    <button id="shareBtn" class="btn ghost">SHARE WARNING</button>
+  </div>
+</section>
+
+<section class="panel" id="historyPanel">
+  <div class="eyebrow">RECORDS</div><h2>Scan History <span class="tag">PREMIUM</span></h2>
+  <div id="historyList" class="muted">No scans yet.</div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="eyebrow center-eyebrow">PROTECTION TIERS</div><h2 class="section-title">Plans</h2>
+  <div class="price-grid" id="priceGrid"></div>
+  <p class="muted small center">Paid plans unlock after payment — contact on
+    <a href="https://www.linkedin.com/in/itzz-aamirkhan" target="_blank" rel="noopener">LinkedIn</a>. No fake checkout.</p>
+</section>
+
+<footer>
+  <div class="brand footer-brand"><span class="brand-mark">CS</span><span class="brand-word">CALLSHIELD <b>AI</b></span></div><p>Enterprise Voice Fraud Defense</p>
+  <p class="muted small">Zero raw-audio retention by design. Demo account is stored only in this browser.</p>
+</footer>
+</main>
+
+<div class="modal-backdrop" id="authModal" hidden>
+  <div class="modal" role="dialog" aria-label="Log in">
+    <button class="modal-x" id="authClose">✕</button>
+    <h2 id="authTitle">Welcome back</h2>
+    <p class="muted small">Free account includes a Standard trial in this demo. Stored only in this browser.</p>
+    <label class="field">Email<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+    <label class="field">Password<input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••"></label>
+    <p id="authError" class="error"></p>
+    <button id="authSubmit" class="btn primary big">LOG IN</button>
+    <button id="authToggle" class="btn ghost big">New here? Create free account</button>
+    <button id="authForgot" class="btn ghost big">Forgot password?</button>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="static/app.js?v=21"></script>
+</body></html>
