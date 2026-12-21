@@ -276,6 +276,9 @@ $("authSubmit").onclick=async()=>{const email=$("authEmail").value.trim().toLowe
  toast("Welcome — Standard trial active in this demo")};
 
 /* ---------- LIVE HERO: Voice Sphere + live modules ---------- */
+/* v23: older mobile Safari lacks roundRect — guard so hero never dies blank */
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){
+ CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h);return this}}
 const canvas=$("vaultCanvas"),ctx=canvas.getContext("2d");
 let smoothLevel=0.3;const barH=new Float32Array(72);
 function speechLevel(t){
