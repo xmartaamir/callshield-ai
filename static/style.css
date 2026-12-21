@@ -683,3 +683,16 @@ html{background:#010409}
  .vs-mod-foot{white-space:normal;overflow:visible}
  .vs-mod-foot b,.vs-mod-foot small{overflow:visible;text-overflow:clip;white-space:normal}
 }
+
+/* ===== v24 SAFARI TILE HARD FIX =====
+   Tiles are no longer <button> (Safari painted white tops / invisible
+   text on button content). Plain divs + forced dark bg / light text. */
+.vs-module{display:block!important;background:#041827!important;background-color:#041827!important;
+ background-image:linear-gradient(165deg,#0d2e44,#03101b 62%)!important;
+ color:#ffffff!important;opacity:1!important;-webkit-appearance:none;appearance:none}
+.vs-module .vs-mod-head,.vs-module .vs-mod-head b{color:#ffffff!important}
+.vs-module .vs-mod-foot{color:#cdefff!important}
+.vs-module .vs-mod-foot b{color:#ffffff!important}
+.vs-module .vs-mod-foot small{color:#a8d8f2!important}
+.vs-module .vs-mod-canvas{display:block;background:#02101c!important;background-color:#02101c!important}
+.vs-module:focus-visible{outline:2px solid #e8bd72;outline-offset:2px}

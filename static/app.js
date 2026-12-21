@@ -398,6 +398,7 @@ setInterval(()=>{
     cycleIdx=(cycleIdx+1)%ORDER.length;highlight(ORDER[cycleIdx])}
 },400);
 document.querySelectorAll(".vs-module").forEach(m=>m.addEventListener("click",()=>focusDesk(m.dataset.screen,false)));
+document.querySelectorAll(".vs-module").forEach(m=>m.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();focusDesk(m.dataset.screen,false)}}));
 /* v17 LCD ENGINE: each desk LCD draws its own task, values tied to real state.
    Idle = ready/watch (no invented pitch). Call live = waveform from call state.
    After a scan = the actual computed scores from that scan. */
