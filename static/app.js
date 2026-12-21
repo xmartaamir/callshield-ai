@@ -415,7 +415,7 @@ function lcdDraw(id,t){
   const scam=callState.kind==="scam"||callState.risk>=40;
   const cyan="#38e1ff",gold="#e8bd72",red="#f87171",green="#4ade80",dim="rgba(125,200,235,.38)";
   const level=live?speechLevel(t*1000):0.10;
-  c.clearRect(0,0,W,H);
+  c.globalAlpha=1;c.shadowBlur=0;c.fillStyle="#02101c";c.fillRect(0,0,W,H); /* v25 solid dark, never transparent */
   c.strokeStyle="rgba(125,220,245,.10)";c.lineWidth=1;
   for(let gy=24;gy<H;gy+=24){c.beginPath();c.moveTo(0,gy);c.lineTo(W,gy);c.stroke()}
   for(let gx=28;gx<W;gx+=28){c.beginPath();c.moveTo(gx,0);c.lineTo(gx,H);c.stroke()}
@@ -491,9 +491,7 @@ function lcdDraw(id,t){
     const bars=[.22,.34,.30,.46,.42,.58,.66,.82];
     bars.forEach((v,i)=>{const bw=(W-70)/bars.length,x=30+i*bw;
       const h=v*H*.62*(0.94+0.06*Math.sin(t*2+i));
-      const g=c.createLinearGradient(0,H-34-h,0,H-34);
-      g.addColorStop(0,"rgba(125,240,255,.95)");g.addColorStop(1,"rgba(14,116,144,.55)");
-      c.fillStyle=g;c.fillRect(x,H-34-h,bw*.58,h)});
+      c.fillStyle="#38e1ff";c.fillRect(x,H-34-h,bw*.58,h)}); /* v25 solid, no gradient */
     c.strokeStyle="rgba(215,250,255,.92)";c.lineWidth=2.6;c.beginPath();
     bars.forEach((v,i)=>{const x=30+i*(W-70)/bars.length+(W-70)/bars.length*.29;
       const y=H-40-v*H*.62;i===0?c.moveTo(x,y):c.lineTo(x,y)});

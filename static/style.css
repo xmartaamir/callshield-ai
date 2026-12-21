@@ -696,3 +696,24 @@ html{background:#010409}
 .vs-module .vs-mod-foot small{color:#a8d8f2!important}
 .vs-module .vs-mod-canvas{display:block;background:#02101c!important;background-color:#02101c!important}
 .vs-module:focus-visible{outline:2px solid #e8bd72;outline-offset:2px}
+
+/* ===== v25 SIMPLIFY TILES: solid dark, no gradient, no overlay =====
+   Live device still showed white top / black bottom / invisible text
+   while local was fine. Remove every fancy layer from tiles:
+   no gradients, no :before sheen, no shadows/transform, no cqw text,
+   canvas painted solid dark in JS (no transparent canvas). */
+.vs-module{background:#041827!important;background-color:#041827!important;
+ background-image:none!important;box-shadow:none!important;transform:none!important;
+ color:#ffffff!important;opacity:1!important;overflow:hidden}
+.vs-module:before{content:none!important;display:none!important;background:none!important}
+.vs-module.lit{background:#062238!important;background-color:#062238!important;
+ background-image:none!important;box-shadow:none!important;transform:none!important;
+ border:2px solid #e8bd72!important}
+.vs-module.done,.vs-module.alert{box-shadow:none!important}
+.vs-module .vs-mod-head{color:#ffffff!important;font-size:10px!important;line-height:1.3!important}
+.vs-module .vs-mod-head b{color:#ffffff!important}
+.vs-module .vs-mod-foot{color:#cdefff!important;font-size:10px!important}
+.vs-module .vs-mod-foot b{color:#ffffff!important;font-size:10px!important}
+.vs-module .vs-mod-foot small{color:#a8d8f2!important;font-size:9px!important}
+.vs-module .vs-mod-canvas{display:block;background:#02101c!important;
+ background-color:#02101c!important;background-image:none!important}
