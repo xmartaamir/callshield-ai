@@ -410,6 +410,7 @@
   .login-btn{border-radius:99px;padding:10px 20px;font-size:12.5px;font-weight:800;letter-spacing:1.4px;
     color:var(--text);background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.5);transition:all .25s}
   .login-btn:hover{background:rgba(212,175,55,.14);transform:translateY(-1px)}
+  .owner-badge{border:1px solid rgba(212,175,55,.7);background:linear-gradient(135deg,rgba(212,175,55,.28),rgba(47,216,242,.18));color:#ffe9a8;border-radius:99px;padding:9px 14px;font-size:11px;font-weight:900;letter-spacing:1.2px;white-space:nowrap;box-shadow:0 0 18px rgba(212,175,55,.35)}
   .sphere-chip{position:absolute;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;
     background:rgba(6,16,30,.72);border:1px solid rgba(120,200,240,.35);backdrop-filter:blur(10px);
     font-size:10px;font-weight:800;letter-spacing:1.2px;line-height:1.35;color:#d9ecfa;
@@ -506,7 +507,7 @@
         <input id="searchBox" type="text" placeholder="Search recent scans…">
       </label>
       <div class="clock" id="clock">--:--:--</div>
-      <button class="login-btn" id="loginBtn" type="button">LOG IN</button><div class="avatar" aria-hidden="true">CS</div>
+      <span class="owner-badge" id="ownerBadge" hidden>★ OWNER / FULL ACCESS</span><button class="login-btn" id="loginBtn" type="button">LOG IN</button><div class="avatar" aria-hidden="true">CS</div>
     </div>
 
     <div class="grid">
@@ -652,7 +653,7 @@
       <!-- PROTECTION TIERS -->
       <section class="card tiers reveal" id="plans">
         <div class="card-head" style="margin-bottom:0">
-          <div><h3>Protection tiers</h3><p class="hint">Free includes the voice-note scanner. Paid tiers unlock after payment — contact on <a href="https://www.linkedin.com/in/itzz-aamirkhan" target="_blank" rel="noopener" style="color:var(--cyan)">LinkedIn</a>. No fake checkout.</p></div>
+          <div><h3>Protection tiers</h3><p class="hint" id="plansHint">Free includes the voice-note scanner. Paid tiers unlock after payment — contact on <a href="https://www.linkedin.com/in/itzz-aamirkhan" target="_blank" rel="noopener" style="color:var(--cyan)">LinkedIn</a>. No fake checkout.</p></div>
           <span class="chip">PLAN <b id="planBadge">FREE</b></span>
         </div>
         <div class="tier-grid" id="tierGrid"></div>
@@ -1111,16 +1112,26 @@ const TIERS={
  basic:{label:"BASIC",price:"$9/mo",points:["Everything in Free","Caller reputation lookup","100 voice notes / month"]},
  standard:{label:"STANDARD",price:"$49/mo",points:["Everything in Basic","Scam-script (semantic) engine","Live module warnings"]},
  premium:{label:"PREMIUM",price:"Custom",points:["Everything in Standard","History + report download","Live call streaming","Step-up authentication policy","Executive voiceprint guard","SIEM / SOC alerts"]}};
-let plan=localStorage.getItem("cs_plan")||"free";
+const OWNER_EMAIL="ak1318855@gmail.com";
+const isOwner=()=>((localStorage.getItem("cs_user")||"").trim().toLowerCase()===OWNER_EMAIL);
+let plan=isOwner()?"premium":(localStorage.getItem("cs_plan")||"free");
+if(isOwner())localStorage.setItem("cs_plan","premium");
 function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,3400);}
 function renderTiers(){
-  $("#planBadge").textContent=TIERS[plan].label;
+  const owner=isOwner();
+  if(owner){plan="premium";localStorage.setItem("cs_plan",plan);}
+  $("#ownerBadge").hidden=!owner;
+  $("#planBadge").textContent=owner?"OWNER / FULL ACCESS":TIERS[plan].label;
+  $("#plansHint").innerHTML=owner?"★ Owner account — every tier and premium module is unlocked free. No payment needed.":
+    'Free includes the voice-note scanner. Paid tiers unlock after payment — contact on <a href="https://www.linkedin.com/in/itzz-aamirkhan" target="_blank" rel="noopener" style="color:var(--cyan)">LinkedIn</a>. No fake checkout.';
   $("#tierGrid").innerHTML=Object.entries(TIERS).map(([key,t])=>
-   `<article class="tier ${key==="premium"?"featured":""}"><h4>${t.label}</h4><div class="amount">${t.price}</div>`+
+   `<article class="tier ${key==="premium"?"featured":""}"><h4>${t.label}${owner?" · UNLOCKED":""}</h4><div class="amount">${owner?"FREE":t.price}</div>`+
    `<ul>${t.points.map(p=>`<li>${p}</li>`).join("")}</ul>`+
-   `<button class="btn ${key===plan?"btn-primary":"btn-ghost"}" data-plan="${key}">${key===plan?"CURRENT PLAN":key==="free"?"USE FREE":"🔒 UNLOCK "+t.label}</button></article>`).join("");
+   `<button class="btn ${key===plan||owner?"btn-primary":"btn-ghost"}" data-plan="${key}">${owner?(key==="premium"?"★ OWNER — FULL ACCESS":"✓ INCLUDED FREE"):key===plan?"CURRENT PLAN":key==="free"?"USE FREE":"🔒 UNLOCK "+t.label}</button></article>`).join("");
   $$("[data-plan]").forEach(b=>b.addEventListener("click",()=>{
-    const key=b.dataset.plan; if(key===plan)return;
+    const key=b.dataset.plan;
+    if(isOwner()){toast("★ Owner full access — "+TIERS[key].label+" is already unlocked free");return;}
+    if(key===plan)return;
     if(key==="free"){plan="free";localStorage.setItem("cs_plan",plan);renderTiers();toast("Free plan active");}
     else toast("🔒 "+TIERS[key].label+" unlocks after payment — contact on LinkedIn. No fake checkout.");
   }));
@@ -1145,8 +1156,10 @@ $("#authToggle").addEventListener("click",()=>{
 $("#authSubmit").addEventListener("click",()=>{
   const email=$("#authEmail").value.trim(),pw=$("#authPassword").value;
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||pw.length<4){$("#authError").textContent="Enter a valid email and a password of 4+ characters.";return;}
-  localStorage.setItem("cs_user",email);plan="standard";localStorage.setItem("cs_plan",plan);
-  renderTiers();syncLoginBtn();authModal.hidden=true;toast("Welcome — Standard trial active in this demo");
+  localStorage.setItem("cs_user",email.toLowerCase());
+  plan=isOwner()?"premium":"standard";localStorage.setItem("cs_plan",plan);
+  renderTiers();syncLoginBtn();authModal.hidden=true;
+  toast(isOwner()?"★ Welcome Owner — FULL ACCESS unlocked, all premium free":"Welcome — Standard trial active in this demo");
 });
 /* keep thumbnail chips/pills in sync with hero risk */
 new MutationObserver(()=>{
