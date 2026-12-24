@@ -160,9 +160,19 @@
   .seg button{border:none;background:transparent;color:var(--muted);font-size:12.5px;font-weight:700;
     padding:7px 15px;border-radius:99px;transition:all .25s}
   .seg button.on{color:#06121f;background:linear-gradient(90deg,var(--cyan),#7de9f7)}
-  #chart{width:100%;height:250px;display:block}
+  #chart{width:100%;height:250px;display:block;cursor:pointer;outline:none}
+  #chart:focus-visible{box-shadow:0 0 0 2px rgba(227,185,78,.65);border-radius:14px}
+  .chart-wrap{position:relative}
+  .chart-tip{position:absolute;z-index:5;pointer-events:none;opacity:0;transform:translate(-50%,-8px) scale(.96);
+    transition:opacity .22s ease,transform .22s ease;min-width:168px;padding:12px 14px;border-radius:15px;
+    background:linear-gradient(160deg,rgba(20,38,64,.96),rgba(6,13,24,.96));border:1px solid rgba(227,185,78,.65);
+    box-shadow:0 0 0 1px rgba(227,185,78,.25),0 18px 42px rgba(0,0,0,.55),0 0 28px rgba(227,185,78,.28);color:var(--text)}
+  .chart-tip.show{opacity:1;transform:translate(-50%,0) scale(1)}
+  .chart-tip b{display:block;font-size:13px;margin-bottom:6px}
+  .chart-tip span{display:flex;justify-content:space-between;gap:18px;color:var(--muted);font-size:12.5px;line-height:1.7}
+  .chart-tip span strong{color:#fff;font-variant-numeric:tabular-nums}
   .legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12.5px}
-  .legend i{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+  .legend i{display:inline-block;width:12px;height:14px;border-radius:4px 4px 2px 2px;vertical-align:-2px;margin-right:7px}
   .meter{margin-top:18px}
   .meter .m-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
   .meter .m-top span{color:var(--muted)} .meter .m-top b{font-variant-numeric:tabular-nums}
@@ -565,15 +575,12 @@
       <!-- ANALYTICS -->
       <section class="card analytics reveal" id="analytics">
         <div class="card-head">
-          <div><h3>Call risk analytics</h3><p class="hint">Checked calls vs flagged risk, updating live.</p></div>
-          <div class="seg" id="chartSeg">
-            <button class="on" data-mode="line">Line</button><button data-mode="bar">Bars</button>
-          </div>
+          <div><h3>Call risk analytics</h3><p class="hint">Tap any bar — it glows and shows its range.</p></div>
           <div class="seg" id="rangeSeg">
             <button class="on" data-days="7">7 days</button><button data-days="14">14 days</button>
           </div>
         </div>
-        <canvas id="chart"></canvas>
+        <div class="chart-wrap"><canvas id="chart" tabindex="0" role="img" aria-label="Call risk bars. Tap a bar to see its values."></canvas><div class="chart-tip" id="chartTip" role="status"></div></div>
         <div class="legend">
           <span><i style="background:var(--cyan)"></i>Calls checked</span>
           <span><i style="background:var(--gold)"></i>Flagged high-risk</span>
@@ -834,7 +841,7 @@ schedule.forEach((s,i)=>{
 
 /* ---------- analytics chart (animated, live) ---------- */
 const chart=$("#chart"),ctx=chart.getContext("2d");
-let mode="line",days=7,series=[],flagged=[],animP=REDUCED?1:0;
+let days=7,series=[],flagged=[],animP=REDUCED?1:0,selectedBar=-1,barRects=[];
 function genData(){
   series=[];flagged=[];let v=90;
   for(let i=0;i<days;i++){v=Math.max(45,v+(Math.random()*46-18));series.push(Math.round(v));
@@ -864,44 +871,61 @@ function drawChart(){
   const today=new Date();
   for(let i=0;i<days;i++){const d=new Date(today);d.setDate(today.getDate()-(days-1-i));
     ctx.fillText(d.toLocaleDateString("en-GB",{weekday:"short"}).slice(0,2),X(i)-7,h-10);}
-  function line(data,color,fill){
-    ctx.beginPath();data.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
-    ctx.strokeStyle=color;ctx.lineWidth=2.6;ctx.lineJoin="round";
-    ctx.shadowColor=color;ctx.shadowBlur=9;ctx.stroke();ctx.shadowBlur=0;
-    if(fill){ctx.lineTo(X(days-1),pad.t+ih);ctx.lineTo(X(0),pad.t+ih);ctx.closePath();
-      const g=ctx.createLinearGradient(0,pad.t,0,pad.t+ih);
-      g.addColorStop(0,"rgba(47,216,242,.30)");g.addColorStop(1,"rgba(47,216,242,0)");
-      ctx.fillStyle=g;ctx.fill();}
-    data.forEach((v,i)=>{ctx.beginPath();ctx.arc(X(i),Y(v),3.4,0,7);
-      ctx.fillStyle="#0a1424";ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();});
-  }
-  if(mode==="line"){line(series,"#2fd8f2",true);line(flagged,"#e3b94e",false);}
-  else{
-    const bw=Math.min(34,iw/days*.52);
-    series.forEach((v,i)=>{
-      const bh=ih*(v/max)*animP,x=X(i)-bw/2,y=pad.t+ih-bh;
-      const g=ctx.createLinearGradient(0,y,0,pad.t+ih);
-      g.addColorStop(0,"#2fd8f2");g.addColorStop(1,"rgba(27,143,214,.35)");
-      ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,bw,bh,[7,7,0,0]);ctx.fill();
-      const fh=ih*(flagged[i]/max)*animP;
-      ctx.fillStyle="#e3b94e";ctx.beginPath();
-      ctx.roundRect(x,pad.t+ih-fh,bw,fh,[7,7,0,0]);ctx.fill();
-    });
-  }
+  /* bars only — no line graph */
+  barRects=[];
+  const bw=Math.min(38,iw/days*.54);
+  series.forEach((v,i)=>{
+    const bh=ih*(v/max)*animP,x=X(i)-bw/2,y=pad.t+ih-bh,sel=i===selectedBar;
+    barRects.push({x,y,w:bw,h:bh,cx:X(i),top:y});
+    ctx.save();
+    if(selectedBar>=0&&!sel)ctx.globalAlpha=.62;
+    if(sel){ctx.shadowColor="rgba(227,185,78,.95)";ctx.shadowBlur=26;}
+    const g=ctx.createLinearGradient(0,y,0,pad.t+ih);
+    g.addColorStop(0,sel?"#ffe6a3":"#2fd8f2");g.addColorStop(1,sel?"rgba(212,175,55,.55)":"rgba(27,143,214,.35)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,bw,bh,[8,8,0,0]);ctx.fill();
+    if(sel){ctx.shadowBlur=0;ctx.strokeStyle="#ffe6a3";ctx.lineWidth=2;ctx.stroke();}
+    const fh=ih*(flagged[i]/max)*animP;
+    ctx.fillStyle=sel?"#fff3cf":"#e3b94e";ctx.beginPath();
+    ctx.roundRect(x,pad.t+ih-fh,bw,fh,[8,8,0,0]);ctx.fill();
+    ctx.restore();
+  });
   if(animP<1){animP=Math.min(1,animP+.028);requestAnimationFrame(drawChart);}
 }
 requestAnimationFrame(drawChart);
 setInterval(()=>{if(animP>=1)drawChart();},2600);
 addEventListener("resize",()=>{animP=1;drawChart();});
-$("#chartSeg").addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b)return;
-  $$("#chartSeg button").forEach(x=>x.classList.toggle("on",x===b));
-  mode=b.dataset.mode;animP=REDUCED?1:0;requestAnimationFrame(drawChart);
+function selectBar(i){
+  selectedBar=i;drawChart();
+  const tip=$("#chartTip"),r=barRects[i];if(!r)return;
+  const d=new Date();d.setDate(d.getDate()-(days-1-i));
+  const pct=series[i]?Math.round(flagged[i]/series[i]*100):0;
+  const lo=Math.max(0,Math.round(series[i]*.9)),hi=Math.round(series[i]*1.1);
+  tip.innerHTML="<b>"+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})+"</b>"+
+    "<span>Calls checked <strong>"+series[i]+"</strong></span>"+
+    "<span>Flagged high-risk <strong>"+flagged[i]+"</strong></span>"+
+    "<span>Risk range <strong>"+pct+"%</strong></span>"+
+    "<span>Call range <strong>"+lo+"–"+hi+"</strong></span>";
+  const wrapW=chart.getBoundingClientRect().width;
+  tip.style.left=Math.min(Math.max(r.cx,92),wrapW-92)+"px";
+  tip.style.top=Math.max(4,r.top-104)+"px";
+  tip.classList.add("show");
+}
+chart.addEventListener("click",e=>{
+  const rect=chart.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+  let best=-1,bestDist=1e9;
+  barRects.forEach((r,i)=>{const dist=Math.abs(x-r.cx);if(dist<bestDist){bestDist=dist;best=i;}});
+  if(best>=0&&bestDist<=Math.max(28,rect.width/days/2))selectBar(best);
+});
+chart.addEventListener("keydown",e=>{
+  if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+  e.preventDefault();
+  const next=selectedBar<0?days-1:Math.min(days-1,Math.max(0,selectedBar+(e.key==="ArrowRight"?1:-1)));
+  selectBar(next);
 });
 $("#rangeSeg").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   $$("#rangeSeg button").forEach(x=>x.classList.toggle("on",x===b));
-  days=+b.dataset.days;genData();requestAnimationFrame(drawChart);
+  days=+b.dataset.days;selectedBar=-1;$("#chartTip").classList.remove("show");genData();requestAnimationFrame(drawChart);
 });
 
 /* ---------- risk meters ---------- */
