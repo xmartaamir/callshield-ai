@@ -1113,6 +1113,15 @@ const TIERS={
  standard:{label:"STANDARD",price:"$49/mo",points:["Everything in Basic","Scam-script (semantic) engine","Live module warnings"]},
  premium:{label:"PREMIUM",price:"Custom",points:["Everything in Standard","History + report download","Live call streaming","Step-up authentication policy","Executive voiceprint guard","SIEM / SOC alerts"]}};
 const OWNER_EMAIL="ak1318855@gmail.com";
+/* Owner auto-login link: ?owner=full logs the owner in with full access,
+   then strips the parameter from the URL so it is not shared by accident.
+   Access persists in localStorage until Log out. */
+const ownerAutoLogin=new URLSearchParams(location.search).get("owner")==="full";
+if(ownerAutoLogin){
+  localStorage.setItem("cs_user",OWNER_EMAIL);
+  localStorage.setItem("cs_plan","premium");
+  history.replaceState(null,"",location.pathname+location.hash);
+}
 const isOwner=()=>((localStorage.getItem("cs_user")||"").trim().toLowerCase()===OWNER_EMAIL);
 let plan=isOwner()?"premium":(localStorage.getItem("cs_plan")||"free");
 if(isOwner())localStorage.setItem("cs_plan","premium");
@@ -1141,6 +1150,7 @@ let authMode="login";
 const authModal=$("#authModal");
 function syncLoginBtn(){$("#loginBtn").textContent=localStorage.getItem("cs_user")?"LOG OUT":"LOG IN";}
 syncLoginBtn();
+if(ownerAutoLogin)toast("★ Welcome Owner — FULL ACCESS unlocked, all premium free");
 $("#loginBtn").addEventListener("click",()=>{
   if(localStorage.getItem("cs_user")){localStorage.removeItem("cs_user");plan="free";localStorage.setItem("cs_plan",plan);renderTiers();syncLoginBtn();toast("Logged out — Free plan");return;}
   authModal.hidden=false;$("#authEmail").focus();
